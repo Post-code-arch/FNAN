@@ -45,10 +45,8 @@ PAGES = [
          tag=("The voices behind the ideas.", "خبرات ورؤى تثري النقاش حول الفن والتكنولوجيا.")),
     dict(f="visit", nav=("Visit the Festival", "زيارة المهرجان"), title=("Visit the Festival", "زيارة المهرجان"),
          tag=("Experience the festival. Discover new perspectives.", "تجربة فنية وثقافية متكاملة.")),
+    dict(f="press", nav=("Press & Media", "الصحافة والإعلام"), title=("Press & Media", "الصحافة والإعلام"), tag=None),
 ]
-# Page « Press & Media » désactivée pour l'instant. Pour la remettre : l'ajouter à la fin de PAGES,
-# ré-ajouter son lien dans header() et footer(), et remettre ("press", press) dans PAGE_FUNCS.
-PRESS_PAGE = dict(f="press", nav=("Press & Media", "الصحافة والإعلام"), title=("Press & Media", "الصحافة والإعلام"), tag=None)
 PG = {p["f"]: p for p in PAGES}
 
 ARROW = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 9h12M10 4l5 5-5 5"/></svg>'
@@ -120,6 +118,7 @@ def header(slug, current=""):
   <nav class="nav" id="nav" aria-label="{T('Main', 'التنقل الرئيسي')}">
     {links}
     <a class="cta mono" href="visit.html"{cur if current == "visit" else ""}>{S(visit['nav'])}</a>
+    <a href="press.html"{cur if current == "press" else ""}>{S(PG['press']['nav'])}</a>
   </nav>
   <img class="hdr-min" src="{A('assets/logo-culture.webp')}" alt="{T('Ministry of Culture and Arts of Algeria', 'وزارة الثقافة والفنون - الجزائر')}" width="36" height="44">
   <div class="lang mono" role="group" aria-label="Language">
@@ -131,7 +130,8 @@ def header(slug, current=""):
 
 
 def footer():
-    order = ["about", "programme", "artists", "experts", "visit"]
+    order = ["about", "programme", "artists", "experts", "press", "visit"] if L == "en" else \
+            ["about", "programme", "artists", "experts", "visit", "press"]
     if L == "ar":
         explore = "".join(f'<li><a href="{f}.html"><span class="n">0{i + 1}</span> — {S(PG[f]["nav"])}</a></li>'
                           for i, f in enumerate(order))
@@ -446,6 +446,49 @@ def visit():
     )
 
 
+# Revue de presse : (type, média, adresse). Source : Google Sheet « Media & Press ».
+# Al Maarifa (passage TV) n'a pas encore de lien : à ajouter ici dès qu'il existe.
+COVERAGE = [
+    ("article", "APS", "https://www.aps.dz/fr/culture/arts/mwont5uq-le-quatrieme-festival-national-des-arts-plastiques-et-des-arts-visuels-s-ouvre-a-alger"),
+    ("article", "L'Expression", "https://www.lexpressiondz.com/culture/place-sous-le-signe-du-numerique-411602"),
+    ("article", "L'Algérie Aujourd'hui", "https://lalgerieaujourdhui.dz/alger-les-arts-plastiques-a-lheure-du-numerique/"),
+    ("article", ("Sputnik Arabic", "سبوتنيك عربي"), "https://sarabic.ae/20261121/%D8%A7%D9%84%D8%AC%D8%B2%D8%A7%D8%A6%D8%B1-%D8%A7%D9%84%D8%B9%D8%A7%D8%B5%D9%85%D8%A9-%D8%AA%D8%AD%D8%AA%D8%B6%D9%86-%D8%A7%D9%84%D8%B7%D8%A8%D8%B9%D8%A9-%D8%A7%D9%84%D8%B1%D8%A7%D8%A8%D8%B9%D8%A9-%D9%84%D9%84%D9%85%D9%87%D8%B1%D8%AC%D8%A7%D9%86-%D8%A7%D9%84%D8%AB%D9%82%D8%A7%D9%81%D9%8A-%D8%A7%D9%84%D9%88%D8%B7%D9%86%D9%8A-%D9%84%D9%84%D9%81%D9%86%D9%88%D9%86-%D8%A7%D9%84%D8%AA%D8%B4%D9%83%D9%8A%D9%84%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D9%81%D9%86%D9%88%D9%86-%D8%A7%D9%84%D9%85%D8%B1%D8%A6%D9%8A%D8%A9-1118875540.html"),
+    ("article", "Africa News", "https://africanews.dz/eng/index.php/2026/11/20/fourth-national-festival-of-plastic-and-visual-arts-opens-in-algiers/"),
+    ("article", "Iconic", "https://iconictv.tv/fr/festival-national-arts-plastiques-4e-edition-numerique-alger/"),
+    ("article", "La Voie d'Algérie", "https://lavoiedalgerie.dz/4e-festival-national-des-arts-plastiques-la-creativite-algerienne-a-lheure-numerique/2026/22/00/"),
+    ("article", "La Sentinelle", "https://lasentinelle.dz/index.php/2026/11/22/festival-culturel-national-des-arts-plastiques-et-des-arts-visuels-quand-la-creation-prend-le-virage-du-numerique/"),
+    ("article", "News Radio Algérie", "https://news.radioalgerie.dz/fr/node/99457"),
+    ("article", "Baraka News", "https://barakanews.dz/posts/algzayr-alaaasm-thtdn-mhrgana-otnya-llfnon-altshkyly-oalmryy"),
+    ("radio", "Radio Algeria International", "https://www.youtube.com/watch?v=tW9HAkZsEgM"),
+    ("tv", "Canal Algérie", "https://www.youtube.com/watch?v=IQ7S4XBIrSM"),
+    ("tv", "Canal Algérie", "https://web.facebook.com/EPTVCANALALGERIE/videos/festival-national-des-arts-visuels-et-plastiques-ou-limmersion-dun-mod%C3%A8le-cultur/1832139241426823/?_rdc=1&_rdr"),
+    ("tv", "Echourouk News", "https://www.youtube.com/watch?v=0C1aqPO_Nw8"),
+]
+COVERAGE_TYPES = {
+    "article": (("Web articles", "مقالات إلكترونية"), ("Read", "قراءة")),
+    "radio": (("Radio", "إذاعة"), ("Listen", "استماع")),
+    "tv": (("TV", "تلفزيون"), ("Watch", "مشاهدة")),
+}
+
+
+def coverage_block():
+    from urllib.parse import urlsplit
+    groups = []
+    for kind in ("article", "radio", "tv"):
+        items = [c for c in COVERAGE if c[0] == kind]
+        label, action = COVERAGE_TYPES[kind]
+        rows = ""
+        for _, name, url in items:
+            host = urlsplit(url).netloc.removeprefix("www.").removeprefix("web.")
+            nm = S(name) if isinstance(name, tuple) else escape(name)
+            rows += (f'<a class="cov" href="{escape(url)}" target="_blank" rel="noopener">'
+                     f'<span class="cov-name">{nm}</span><span class="cov-host mono" dir="ltr">{escape(host)}</span>'
+                     f'<span class="cov-act mono">{S(action)}</span><span class="go">{ARROW}</span></a>')
+        groups.append(f'<div class="cov-group rv"><h3 class="mono">{S(label)} <em>{len(items):02d}</em></h3>{rows}</div>')
+    return (f'<section class="coverage"><h2 class="sec-title rv">{T("In the press", "في الصحافة")}</h2>'
+            + "".join(groups) + "</section>")
+
+
 def press():
     def doc(n, title, desc, meta, thumb, href, fname, cta):
         return (
@@ -496,6 +539,7 @@ def press():
     {note}
     <div class="docs">{docs}</div>
   </section>
+  {coverage_block()}
   <section>{contact}</section>
 </div>
 </main>"""
@@ -504,7 +548,7 @@ def press():
 
 
 PAGE_FUNCS = [("index", index), ("about", about), ("programme", programme), ("artists", artists),
-              ("experts", experts), ("visit", visit)]
+              ("experts", experts), ("visit", visit), ("press", press)]
 
 if __name__ == "__main__":
     (ROOT / "ar").mkdir(exist_ok=True)
